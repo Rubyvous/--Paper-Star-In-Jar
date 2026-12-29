@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Catatan Tugas & Arsip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg-night: #0b1020; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #192447 0%, var(--bg-night) 70%);
+      color: #f8fafc;
+    }
+    .font-hand { font-family: 'Caveat', cursive; }
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .screen.hidden-screen { opacity: 0; pointer-events: none; transform: scale(0.97); }
+
+    /* Gift Box */
+    .gift-wrap { position: relative; width: 170px; height: 155px; cursor: pointer; }
+    .gift-base {
+      position: absolute; bottom: 0; left: 10px; width: 150px; height: 112px; border-radius: 14px;
+      background: linear-gradient(145deg, #3b4d8f, #1e2952);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .gift-lid {
+      position: absolute; top: 18px; left: 0; width: 170px; height: 42px; border-radius: 12px;
+      background: linear-gradient(145deg, #4f64b5, #293870);
+      border: 1px solid rgba(255,255,255,0.28);
+      transform-origin: left bottom; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 3;
+    }
+    .gift-ribbon-v {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 24px; height: 100%;
+      background: linear-gradient(180deg, #fde68a, #f59e0b);
+    }
+    .gift-ribbon-h {
+      position: absolute; top: 50%; left: 0; transform: translateY(-50%); width: 100%; height: 18px;
+      background: linear-gradient(90deg, #fde68a, #f59e0b);
+    }
+    .gift-wrap.open .gift-lid { transform: rotate(-38deg) translate(-18px, -28px); opacity: 0; }
+
+    /* Jar */
+    .jar-stage { position: relative; width: 220px; height: 295px; display: flex; align-items: flex-end; justify-content: center; }
+    .glass-jar {
+      position: relative; width: 210px; height: 258px; border-radius: 36px 36px 46px 46px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.12));
+      border: 2px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 0 28px rgba(255,255,255,0.14), 0 22px 50px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    .jar-inner-stars {
+      position: absolute; inset: 12px 6px 6px 6px;
+      clip-path: inset(0 round 28px 28px 40px 40px);
+    }
+    .jar-lid {
+      position: absolute; top: 4px; width: 174px; height: 36px; border-radius: 12px;
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8 55%, #475569);
+      border: 1px solid rgba(255,255,255,0.5); cursor: pointer; z-index: 6;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .jar-lid.open { transform: translateY(-76px) rotate(-14deg); opacity: 0; pointer-events: none; }
+    .jar-shake { animation: jarShake 0.55s ease; }
+    @keyframes jarShake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      20% { transform: translateX(-10px) rotate(-3deg); }
+      40% { transform: translateX(10px) rotate(3deg); }
+      60% { transform: translateX(-7px) rotate(-2deg); }
+      80% { transform: translateX(7px) rotate(2deg); }
+    }
+
+    /* Origami star unfold (stay centered, no tilt/detach) */
+    .star-unwrap-stage {
+      position: relative; width: 124px; height: 124px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .facet {
+      position: absolute; inset: 0;
+      transform-origin: 50% 50%;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .facet-1 { clip-path: polygon(50% 0%, 62% 38%, 50% 50%); }
+    .facet-2 { clip-path: polygon(62% 38%, 100% 38%, 50% 50%); }
+    .facet-3 { clip-path: polygon(100% 38%, 69% 62%, 50% 50%); }
+    .facet-4 { clip-path: polygon(69% 62%, 81% 100%, 50% 50%); }
+    .facet-5 { clip-path: polygon(81% 100%, 50% 76%, 50% 50%); }
+    .facet-6 { clip-path: polygon(50% 76%, 19% 100%, 50% 50%); }
+    .facet-7 { clip-path: polygon(19% 100%, 31% 62%, 50% 50%); }
+    .facet-8 { clip-path: polygon(31% 62%, 0% 38%, 50% 50%); }
+    .facet-9 { clip-path: polygon(0% 38%, 38% 38%, 50% 50%); }
+    .facet-10 { clip-path: polygon(38% 38%, 50% 0%, 50% 50%); }
+
+    .star-unwrap-stage.unwrapping .facet-1,
+    .star-unwrap-stage.unwrapping .facet-10 { transform: translateY(-22px) scale(1.06); transition-delay: 0.04s; }
+    .star-unwrap-stage.unwrapping .facet-2,
+    .star-unwrap-stage.unwrapping .facet-3 { transform: translateX(22px) scale(1.06); transition-delay: 0.14s; }
+    .star-unwrap-stage.unwrapping .facet-4,
+    .star-unwrap-stage.unwrapping .facet-5 { transform: translate(14px, 18px) scale(1.06); transition-delay: 0.24s; }
+    .star-unwrap-stage.unwrapping .facet-6,
+    .star-unwrap-stage.unwrapping .facet-7 { transform: translate(-14px, 18px) scale(1.06); transition-delay: 0.34s; }
+    .star-unwrap-stage.unwrapping .facet-8,
+    .star-unwrap-stage.unwrapping .facet-9 { transform: translateX(-22px) scale(1.06); transition-delay: 0.44s; }
+    .star-unwrap-stage.unfolded .facet { opacity: 0; transform: scale(1.22); }
+
+    /* Paper strip */
+    .paper-strip {
+      width: min(92vw, 390px);
+      max-height: 58dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffdf7 0%, #f7efe0 100%);
+      color: #1e293b;
+      border-radius: 18px;
+      padding: 22px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.65);
+      transform: scaleY(0.08); opacity: 0; transform-origin: center;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    }
+    .paper-strip.open { transform: scaleY(1); opacity: 1; }
+
+    /* Mood pills */
+    .mood-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      transition: all 0.2s ease; cursor: pointer;
+    }
+    .mood-btn.active { transform: translateY(-2px); border-color: rgba(255,255,255,0.85); box-shadow: 0 0 18px rgba(255,255,255,0.2); }
+
+    /* Safe Mode disguise */
+    #safe-mode {
+      position: fixed; inset: 0; z-index: 999; background: #ffffff; color: #111827;
+      display: none; flex-direction: column; padding: 28px 22px; overflow-y: auto;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    #safe-mode.active { display: flex; }
+  </style>
+</head>
+<body>
+  <!-- Safe Mode button -->
+  <button id="btn-safe-top" onclick="toggleSafeMode(true)"
+    class="fixed top-4 right-4 z-40 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur">
+    Mode Aman
+  </button>
+
+  <!-- Screen 1: Gift -->
+  <section id="screen-gift" class="screen text-center">
+    <p class="text-xs uppercase tracking-[0.22em] text-slate-300/80 mb-3">Catatan kecil buat kamu</p>
+    <div id="gift-box" class="gift-wrap my-2" onclick="openGift()" role="button" tabindex="0" aria-label="Buka kotak">
+      <div class="gift-lid">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+      </div>
+      <div class="gift-base">
+        <div class="gift-ribbon-v"></div>
+      </div>
+    </div>
+    <h1 class="font-hand text-4xl text-amber-200 mt-4">Ketuk kotaknya</h1>
+    <p class="text-sm text-slate-300/85 max-w-xs mt-1">Buka pelan-pelan ya. Isinya cuma buat kamu.</p>
+  </section>
+
+  <!-- Screen 2: Jar & Unwrap -->
+  <section id="screen-jar" class="screen hidden-screen text-center">
+    <!-- Mood Selector -->
+    <div id="mood-bar" class="flex flex-wrap items-center justify-center gap-2 max-w-md mb-4">
+      <button class="mood-btn active" data-mood="blue" onclick="selectMood('blue')"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Senang</button>
+      <button class="mood-btn" data-mood="yellow" onclick="selectMood('yellow')"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Sedih</button>
+      <button class="mood-btn" data-mood="green" onclick="selectMood('green')"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Biasa Aja</button>
+      <button class="mood-btn" data-mood="pink" onclick="selectMood('pink')"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Kangen</button>
+      <button class="mood-btn" data-mood="purple" onclick="selectMood('purple')"><span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>Capek</button>
+    </div>
+
+    <!-- Jar View -->
+    <div id="jar-view" class="flex flex-col items-center">
+      <div class="jar-stage">
+        <div id="jar-lid" class="jar-lid" onclick="openLid()" title="Buka tutup toples"></div>
+        <div id="glass-jar" class="glass-jar" onclick="onJarTap()">
+          <div id="jar-inner-stars" class="jar-inner-stars"></div>
+        </div>
+      </div>
+      <p id="jar-hint" class="font-hand text-3xl text-amber-200 mt-4">Ketuk tutup toplesnya</p>
+      <button id="btn-shake" onclick="shakeJar()"
+        class="hidden mt-3 px-5 py-2.5 rounded-full text-sm font-semibold bg-amber-300 text-slate-950 shadow-lg hover:bg-amber-200 transition">
+        Kocok Toples
+      </button>
+    </div>
+
+    <!-- Unwrap View -->
+    <div id="unwrap-view" class="hidden flex-col items-center w-full max-w-md">
+      <div id="star-stage" class="star-unwrap-stage cursor-pointer mb-4" onclick="startUnwrap()" title="Buka lipatan bintang">
+        <svg id="star-svg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_24px_rgba(255,255,255,0.45)]">
+          <defs>
+            <polygon id="star-poly" points="50,3 63,36 98,38 71,60 80,95 50,76 20,95 29,60 2,38 37,36" />
+          </defs>
+          <g class="facet facet-1"><use href="#star-poly" fill="#ffffff" opacity="0.92"/></g>
+          <g class="facet facet-2"><use href="#star-poly" fill="#ffffff" opacity="0.82"/></g>
+          <g class="facet facet-3"><use href="#star-poly" fill="#ffffff" opacity="0.9"/></g>
+          <g class="facet facet-4"><use href="#star-poly" fill="#ffffff" opacity="0.78"/></g>
+          <g class="facet facet-5"><use href="#star-poly" fill="#ffffff" opacity="0.88"/></g>
+          <g class="facet facet-6"><use href="#star-poly" fill="#ffffff" opacity="0.84"/></g>
+          <g class="facet facet-7"><use href="#star-poly" fill="#ffffff" opacity="0.92"/></g>
+          <g class="facet facet-8"><use href="#star-poly" fill="#ffffff" opacity="0.8"/></g>
+          <g class="facet facet-9"><use href="#star-poly" fill="#ffffff" opacity="0.86"/></g>
+          <g class="facet facet-10"><use href="#star-poly" fill="#ffffff" opacity="0.9"/></g>
+        </svg>
+      </div>
+      <p id="unwrap-hint" class="font-hand text-3xl text-amber-200 mb-3">Ketuk bintangnya buat buka lipatannya</p>
+
+      <div id="paper-strip" class="paper-strip text-left">
+        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+          <span id="strip-mood-label">Mood</span>
+          <span id="strip-counter">1 / 1</span>
+        </div>
+        <p id="strip-text" class="text-[15.5px] leading-relaxed whitespace-pre-line font-medium"></p>
+      </div>
+
+      <div id="unwrap-actions" class="hidden flex gap-3 mt-4">
+        <button onclick="backToJar()" class="px-4 py-2 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20">
+          Simpan ke Toples
+        </button>
+        <button onclick="shakeJar()" class="px-5 py-2 rounded-full text-sm font-semibold bg-amber-300 text-slate-950 hover:bg-amber-200">
+          Ambil Bintang Lain
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safe Mode Disguise -->
+  <div id="safe-mode">
+    <div class="max-w-2xl w-full mx-auto">
+      <div class="flex items-center justify-between border-b pb-3 mb-5">
+        <h2 class="text-lg font-bold">Ringkasan Materi & Catatan Kerja</h2>
+        <span class="text-xs text-gray-400">Draft v2.4</span>
+      </div>
+      <p class="text-sm text-gray-700 leading-relaxed mb-4">
+        Catatan ini berisi poin evaluasi mingguan, jadwal pengiriman laporan, serta rekap referensi bacaan untuk kebutuhan arsip internal.
+      </p>
+      <ul class="list-disc pl-5 text-sm text-gray-700 space-y-2 mb-8">
+        <li>Verifikasi lampiran data sebelum pengarsipan akhir.</li>
+        <li>Sinkronisasi catatan perjalanan dan tenggat revisi.</li>
+        <li>Simpan salinan cadangan pada folder lokal.</li>
+      </ul>
+      <p id="secret-restore" onclick="handleRestoreTap()" class="text-[11px] text-gray-300 select-none cursor-pointer">
+        Referensi dokumen · catatan-arsip-internal
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const MOOD_MESSAGES = {
+      blue: {
+        label: "Biru · Senang / Bahagia",
+        color: "#38bdf8",
+        items: [
+          "I LOVE THE WAY U’RE FEELING HAPPY RN SAYANGGGG! Semoga Liverpool juga menang biar senyum kamu makin awet ya.",
+          "Simpan perasaan lega hari ini baik baik yaa! Kamu pantas dapet hari yang tenang tanpa harus mikir macem macem.",
+          "Sayang hari ini happy kenapaaa? buka wa! ceritain ke akuuuu :333",
+          "Hari ini kamu udah keren banget. Semoga laptopnya aman gak dipinjem main bola terus ya biar ayang bisa istirahattt!",
+          "U deserve all the kindness in the word kak! dimanapun kamu berada aku harap dunia baik ke kamu 🥰",
+          "Tjiee senenggggg, dpt bangku di kereta ya? dpt potongan jam 8 ya? atau apaaaa? wkwkkw",
+          "Kalau hari ini kamu bahagia, aku harap besok juga begitu. 🫰🙂‍↕️",
+          "One of my favorite things is knowing that you're okay… ;)",
+          "I hope you laugh until your stomach hurts today ya kakkk! tapi ketawanya jgn sama cewe! 😡🤬",
+          "Sejauh ini kamu sudah doing such a good job sayangkuuu! and u're allowed to be proud of yourself. 🤗",
+          "Jangan lupa sesekali beli sesuatu yang kamu suka, forget a price tag just for a moment sayangggg….",
+          "Look at u, making it through another day. Well done cintakuuu! ❤️‍🩹",
+          "All your little efforts count.",
+          "You deserve to feel excited about tomorrow. Contohnya kayak… liat liverpool menang? hehehe 🤭",
+          "Sayangkuuu lagi seneng yaaa? kenapaaaa? Don't forget to celebrate yourself, juga yaaa. Love ya! 💞",
+          "Aku seneng lihat kamu happy seperti ini sayangku, I hope you never forget how to have fun. 🫡",
+          "Whatever made you happy today, I'm glad it happened. THANK YOU GOD AND WORLD FOR MAKING MA MAN HAPPY! 🥳",
+          "Gak tahu hari ini ada hal baik apa yang terjadi sama kamu, but I'm genuinely happy for you.",
+          "You seem happy today, and that's already a good thing... 🍭",
+          "If today feels good, let yourself enjoy every second of it.",
+          "Keep that smile. It looks good on you, darling.. 💋",
+          "Semoga besok bangun tidur masih bawa perasaan bahagia yang sama.",
+          "You deserve days that feel this good yeayyyy! 🫰🙂‍↕️",
+          "Semoga ada banyak hal baik yang datang tanpa perlu kamu perjuangkan terlalu keras.",
+          "Eh, hari ini senang, ya? Good! Semoga besok juga begitu ya sayanggg! Amiin.. 🙏",
+          "Kalau hari ini berjalan baik, syukurlah. Semoga hari hari berikutnya juga.",
+          "Hari ini kayaknya dunia lagi baik sama kamu. Semoga besok juga, ya.",
+          "Semoga hari ini ada banyak hal kecil yang bikin kamu senang. 🙌",
+          "Keep this happiness close. You deserve it, cintakuuu, sayangkuuu, ma baby! 🥳"
+        ]
+      },
+      yellow: {
+        label: "Kuning · Sedih / Butuh Pelukan",
+        color: "#fcd34d",
+        items: [
+          "Aku tahu kadang di rumah rasanya sesak dan kamu lebih milih diam. Gapapa sayangg, di sini kamu gak harus selalu kelihatan kuat.",
+          "Kalau abis ada masalah sama keluarga dan kamu gak mau cerita dulu, tarik napas pelan. Kamu gak sendirian, as i said, u got me sayang! ❤️‍🩹",
+          "Nahan semua sendirian itu berat. Pas kamu udah siap, aku selalu mau dengerin tanpa ngejudge apa pun ya sayangg tell mehhh!",
+          "Mungkin di rumah gak selalu ngerti kamu, tapi aku selalu bangga sama cara kamu bertahan sejauh ini… 🫡",
+          "Kamu boleh sedih, boleh kecewa, boleh capek. Jangan merasa bersalah karena punya perasaan itu… you’re just being a human being.",
+          "Semoga apa pun yang sedang mengganggu pikiranmu bisa perlahan menemukan jalan keluarnya.",
+          "Kamu nggak harus punya alasan yang jelas untuk merasa sedih. Perasaanmu tetap valid.",
+          "Pelan pelan aja sayangg… gak ada yang mengharuskan kamu pulih hari ini juga.",
+          "Kamu berhak merasa kecewa. Apalagi kalau sesuatu memang menyakitkan.",
+          "Kamu pantas didengar, bukan cuma diminta untuk memahami... AKHH SAYANGKU 🥹",
+          "Kalau rasanya gak ada yang benar benar mengerti even myself, kamu gak bole menyerah untuk tetap memahami dirimu sendiri.",
+          "Perasaan datang dan pergi. Semoga yang berat ini juga segera berlalu... i always hope my love got all the happiness in the world!",
+          "Jangan terlalu sering memendam semuanya sampai lupa kalau kamu juga manusia.. tell me sayang, bawa hal hal yang memberatkan kamu ke aku.",
+          "Sini, istirahat dulu. Dunia bisa menunggu sebentar.",
+          "Hari ini berat, ya? It's okay cintaaa, aku yakin ada hari esok yang INDAHHH BGT buat kamuu! 💞",
+          "I hope things get better, slowly sayangkuu, take a deep breath, i know kamu hebat dan kuat!"
+        ]
+      },
+      green: {
+        label: "Hijau · Netral / Biasa Aja",
+        color: "#34d399",
+        items: [
+          "Hari yang biasa aja juga patut disyukuri. Yang penting perjalanan pulang kerja yang jauh itu dilewatin dengan selamat and you know sayangg, i’ll be waiting for you.. ❤️‍🩹",
+          "Gapapa kalau hari ini gak ada yang spesial. Tetap minum air putih yang cukup di jalan ya. JANGAN KOPI MOLOOO! 💋",
+          "Kalau lagi bosan di perjalanan, dengerin playlist favorit kamu. Sebentar lagi sampai rumah, sabar ya.",
+          "Semoga minggu ini rekan kerja gak terlalu sering pinjem laptop kamu buat main game bola, biar kamu bisa istirahat cepat dirumah!",
+          "Semoga semua urusanmu hari ini dimudahkan, ya sayaangg, doaku selalu.",
+          "Jangan lupa menikmati hal hal kecil di sela kesibukanmu.",
+          "Remember, small breaks matter too. Jangan lupa istirahat, bobo ciang bentarrr! mam tepat waktu!",
+          "Senang rasanya melihat kamu terus menjalani hari harimu sayangg…",
+          "Kamu mungkin gak sadar, tapi banyak hal yang sudah kamu usahakan.",
+          "Keep doing your thing. You're doing fine.",
+          "Kalau belum ada yang bilang hari ini, semoga kamu selalu sehat, bahagia, dan dimudahkan hari harinya! 😋",
+          "Jangan lupa pulang dengan selamat, wahai manusia sibuk.",
+          "Jangan lupa bahagia dengan hal sederhana. This is your random reminder to be happy with the little things. 🥳"
+        ]
+      },
+      pink: {
+        label: "Pink · Kangen / Manja",
+        color: "#fb7185",
+        items: [
+          "SAYANGGGGG! Kangen aku kan??!!! yakan yakan yakan?! aku jugaaaa huhuhuuuu 🥹💗",
+          "Kamu pasti terharu aku buatin ini, kamu pasti makin cinta sama akuuu! 🥰😘",
+          "Kalau tiba tiba kepikiran aku, berarti kita lagi saling kangen. Aamiin. ☺️😊",
+          "Can I have a hug? A really long one, pretty pleaseee? 🥹🥹 kangen jugaaaa huhuhuuuu, pindahin rumah mu ke jaktim dah muak aku…",
+          "Ada yang lagi pengen dicium, tapi orangnya jauh. Hmph...",
+          "Kangen kamuuu, kangen kita jalan, kangen kamu yg apresiasi akuuu, kangen km yang jagain aku, kangen kamu yg secret dehh ahahaha!",
+          "Hari ini boleh manja sedikit, kok. Aku izinin.",
+          "Sini, aku peluk dulu. Lama juga gapapaaaa 😘",
+          "Cepet ketemu aku, ya, ganteng. 💋",
+          "I miss your lips. Is that too much to admit?",
+          "I want cuddles, kisses, forehead kisses, and absolutely no personal space.",
+          "Sayang? KANGENNN 😭 Come ruin my personal space.…..",
+          "You deserve all the hugs and kisses.",
+          "I LOVEEE U SM! kamu berharga, special limited edition, dan aku beneran sejatuh ituuuu! 💗",
+          "Bersama kamu, aku mau ngehabisin semua waktuku! Love u!",
+          "Please love me back the way i love youuu :(",
+          "One ticket to your time pleaseee, mau jalan sama kamuuu :(",
+          "Semoga kamu kecanduan sama aku, lagi manifesting iniii shhhhh",
+          "Eh kamu apa kabar? lagi apaa? udah makan? kangen aku gak? aku kangen soalnya hehehe",
+          "MAU MANJA MANJAAN SAMA KAMUUUUUU!",
+          "Chat aku pls? km notification fav ku soalnya, gaada sedetik langsung ku cek!"
+        ]
+      },
+      purple: {
+        label: "Ungu · Capek / Lelah",
+        color: "#a78bfa",
+        items: [
+          "Perjalanan pulang kamu jauh banget hari ini. Sampai rumah langsung bersih bersih terus rebahan ya, jangan dipaksain.",
+          "Jangan begadang sampai jam 2 atau jam 3 ya. Kamu bukan tipe yang kuat melek terlalu malam, kesehatan kamu lebih penting dari skor bola.",
+          "Kalau Liverpool main kemalaman banget dan mata udah berat, tidur aja. Besok pagi masih bisa lihat di youtube kan?",
+          "Badan capek, pikiran capek, hari ini cukup sampai sini dulu. Kamu udah berusaha maksimal hari ini, istirahat ya.",
+          "Udah jangan dipikirin lagi kerjaan atau urusan rumah malam ini. Pasang headset, dengerin lagu pelan, terus tidur yang nyenyak.",
+          "Gak semua hal harus diselesaikan hari ini. Be kind to yourself.",
+          "Gapapa kalau hari ini kamu gak bisa memberikan 100% dari dirimu.",
+          "Kalau dunia terasa terlalu melelahkan, kamu boleh berhenti sebentar... mampir rumahku deh, ku bikinin kopi!",
+          "Gak semua hari harus produktif, gak semua waktu harus diisi dengan sesuatu.",
+          "Kamu gak harus selalu tersedia untuk semua orang dan gapapa untuk mengambil jarak dari hal hal yang menguras energi kamu sayanggg.",
+          "Kamu gak bisa mengendalikan semua yang terjadi di rumah, tapi kamu tetap berhak menjaga kedamaianmu.",
+          "It's okay to need some space, even from people close to you.",
+          "Kamu berhak merasa nyaman, aman, dan diterima.",
+          "Kalau semuanya terasa menumpuk, coba hadapi satu per satu, ya... ututuuu cayangkuu",
+          "Sometimes, surviving the day is already enough.",
+          "Gapapa kalau sekarang kamu belum tahu harus bagaimana… figure it out slowly sayangg",
+          "Jangan lupa kalau hidupmu lebih luas dari pekerjaan dan tanggung jawabmu.",
+          "Don't forget to take care of the person taking care of everything else. That's you.",
+          "Semoga perjalanan pulang hari ini terasa lebih ringan... I’ll be greeting you “WELCOME HOMEEE SAYANGGG” from now by text, till by at out door someday sayangg, Amiin…"
+        ]
+      }
+    };
+
+    const MOOD_KEYS = Object.keys(MOOD_MESSAGES);
+    let currentMood = "blue";
+    let lidOpened = false;
+    let currentMsgIndex = 0;
+    let unwrapTimer = null;
+    let restoreTaps = 0;
+
+    function populateInnerStars() {
+      const container = document.getElementById("jar-inner-stars");
+      container.innerHTML = "";
+      const rows = 13, cols = 10;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const moodKey = MOOD_KEYS[(r * 3 + c * 5) % MOOD_KEYS.length];
+          const color = MOOD_MESSAGES[moodKey].color;
+          const el = document.createElement("div");
+          const offsetX = (r % 2 === 0 ? 0 : 9) + (Math.sin(r * 7 + c * 13) * 4);
+          const x = (c / cols) * 186 + offsetX - 4;
+          const y = 224 - (r / rows) * 204 + (Math.cos(r * 5 + c) * 3);
+          const rot = ((r * 29 + c * 47) % 70) - 35;
+          el.style.cssText = `
+            position:absolute; left:${x}px; top:${y}px; width:24px; height:24px;
+            background:${color}; clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+            transform:rotate(${rot}deg); opacity:0.92; filter:drop-shadow(0 0 4px ${color}66);
+          `;
+          container.appendChild(el);
+        }
+      }
+    }
+
+    function openGift() {
+      const box = document.getElementById("gift-box");
+      if (box.classList.contains("open")) return;
+      box.classList.add("open");
+      setTimeout(() => {
+        document.getElementById("screen-gift").classList.add("hidden-screen");
+        document.getElementById("screen-jar").classList.remove("hidden-screen");
+      }, 520);
+    }
+
+    function selectMood(mood) {
+      currentMood = mood;
+      document.querySelectorAll(".mood-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mood === mood);
+      });
+      if (!document.getElementById("unwrap-view").classList.contains("hidden")) {
+        shakeJar();
+      }
+    }
+
+    function openLid() {
+      if (lidOpened) return;
+      lidOpened = true;
+      document.getElementById("jar-lid").classList.add("open");
+      document.getElementById("jar-hint").textContent = "Sekarang kocok toplesnya";
+      document.getElementById("btn-shake").classList.remove("hidden");
+    }
+
+    function onJarTap() {
+      if (!lidOpened) openLid();
+      else shakeJar();
+    }
+
+    function shakeJar() {
+      if (!lidOpened) openLid();
+      const jar = document.getElementById("glass-jar");
+      jar.classList.remove("jar-shake");
+      void jar.offsetWidth;
+      jar.classList.add("jar-shake");
+
+      const pool = MOOD_MESSAGES[currentMood].items;
+      currentMsgIndex = Math.floor(Math.random() * pool.length);
+
+      setTimeout(() => {
+        document.getElementById("jar-view").classList.add("hidden");
+        const unwrapView = document.getElementById("unwrap-view");
+        unwrapView.classList.remove("hidden");
+        unwrapView.classList.add("flex");
+        resetUnwrap();
+      }, 480);
+    }
+
+    function resetUnwrap() {
+      clearTimeout(unwrapTimer);
+      const stage = document.getElementById("star-stage");
+      const strip = document.getElementById("paper-strip");
+      const actions = document.getElementById("unwrap-actions");
+      const color = MOOD_MESSAGES[currentMood].color;
+
+      stage.classList.remove("hidden", "unwrapping", "unfolded");
+      document.querySelectorAll("#star-svg use").forEach(u => u.setAttribute("fill", color));
+      document.getElementById("unwrap-hint").classList.remove("hidden");
+      strip.classList.remove("open");
+      actions.classList.add("hidden");
+    }
+
+    function startUnwrap() {
+      const stage = document.getElementById("star-stage");
+      if (stage.classList.contains("unwrapping")) return;
+      stage.classList.add("unwrapping");
+      document.getElementById("unwrap-hint").textContent = "Membuka lipatan satu per satu...";
+
+      unwrapTimer = setTimeout(() => {
+        stage.classList.add("unfolded");
+        setTimeout(() => {
+          stage.classList.add("hidden");
+          document.getElementById("unwrap-hint").classList.add("hidden");
+
+          const moodObj = MOOD_MESSAGES[currentMood];
+          document.getElementById("strip-mood-label").textContent = moodObj.label;
+          document.getElementById("strip-counter").textContent = `${currentMsgIndex + 1} / ${moodObj.items.length}`;
+          document.getElementById("strip-text").textContent = moodObj.items[currentMsgIndex];
+
+          const strip = document.getElementById("paper-strip");
+          strip.scrollTop = 0;
+          requestAnimationFrame(() => strip.classList.add("open"));
+          document.getElementById("unwrap-actions").classList.remove("hidden");
+        }, 380);
+      }, 650);
+    }
+
+    function backToJar() {
+      resetUnwrap();
+      document.getElementById("unwrap-view").classList.add("hidden");
+      document.getElementById("unwrap-view").classList.remove("flex");
+      document.getElementById("jar-view").classList.remove("hidden");
+    }
+
+    function toggleSafeMode(enable) {
+      document.getElementById("safe-mode").classList.toggle("active", enable);
+      restoreTaps = 0;
+    }
+
+    function handleRestoreTap() {
+      restoreTaps++;
+      if (restoreTaps >= 3) toggleSafeMode(false);
+    }
+
+    populateInnerStars();
+  </script>
+</body>
+</html>
